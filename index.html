@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>TapeAudit — Proof-of-Storage for TapeRelay</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800;900&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f6f8;--surface:#fff;--surface2:#eef2f5;--ink:#0b1526;--muted:#64748b;--line:#e2e8f0;--teal:#0d9488;--teal2:#14b8a6;--navy:#08111f;--navy2:#0f223d;--red:#dc2626;--amber:#d97706;--green:#059669;--radius:20px;--shadow:0 8px 30px rgba(8,17,31,.07)}
+@media(prefers-color-scheme:dark){:root{--bg:#060b14;--surface:#0e1729;--surface2:#16233d;--ink:#e6edf7;--muted:#94a3b8;--line:#1e3352;--teal:#2dd4bf;--teal2:#14b8a6;--shadow:0 8px 30px rgba(0,0,0,.35)}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:Manrope,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button,select,input{font:inherit}button,select,input[type=range]{min-height:44px}a{color:var(--teal)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.hero{background:radial-gradient(900px 400px at 85% -10%,rgba(20,184,166,.28),transparent 60%),radial-gradient(600px 300px at 10% 110%,rgba(56,189,248,.18),transparent 60%),var(--navy);color:#e6edf7;padding:22px 0 38px;border-bottom:4px solid var(--teal2);overflow:hidden}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.logo{font-weight:900;letter-spacing:-.03em;font-size:24px}.logo span{color:#2dd4bf}
+.logo small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:#7dd3fc;font-weight:800;margin-top:1px}
+.pill{display:inline-flex;align-items:center;gap:8px;border:1px solid #1e3a5f;background:#0f223d;color:#bae6fd;padding:8px 12px;border-radius:999px;font-size:12.5px;font-weight:800}
+.dot{width:9px;height:9px;border-radius:50%;background:#34d399;box-shadow:0 0 0 6px rgba(52,211,153,.15);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 4px rgba(52,211,153,.18)}50%{box-shadow:0 0 0 9px rgba(52,211,153,.06)}}
+.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:28px;align-items:start;margin-top:26px}
+.hero h1{font-size:clamp(34px,6vw,62px);line-height:.92;letter-spacing:-.045em;margin:0 0 14px;font-weight:900}
+.hero h1 em{color:#2dd4bf;font-style:normal}
+.hero p{color:#cbd5e1;font-size:17px;line-height:1.65;margin:0;max-width:640px}
+.herocta{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.btn{border:0;border-radius:999px;padding:12px 18px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-size:14.5px;white-space:nowrap}
+.btn-primary{background:#14b8a6;color:#04201c}.btn-ghost{background:rgba(255,255,255,.06);color:#e6edf7;border:1px solid #334155}
+.btn-dark{background:var(--navy);color:#fff}.btn-outline{background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+.btn-teal-outline{background:transparent;color:var(--teal);border:1.5px solid var(--teal)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-sm{padding:9px 14px;font-size:13px;min-height:38px}
+.hero-panel{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:18px;backdrop-filter:blur(6px)}
+.hero-panel h3{margin:0 0 12px;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#94a3b8}
+.health-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid rgba(255,255,255,.08);font-size:14px}
+.health-row:last-child{border:0}.health-row b{color:#fff}
+.gauge{height:10px;background:rgba(255,255,255,.12);border-radius:99px;overflow:hidden;margin:10px 0 4px}.gauge i{display:block;height:100%;background:linear-gradient(90deg,#14b8a6,#34d399);border-radius:99px;transition:width .5s}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+.stat{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:14px}.stat b{font-size:26px;display:block;line-height:1}.stat span{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#94a3b8;font-weight:800;display:block;margin-top:6px}
+.subnav{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.subnav .wrap{display:flex;gap:6px;overflow-x:auto;padding-top:10px;padding-bottom:10px;scrollbar-width:none}
+.subnav a{flex:0 0 auto;text-decoration:none;color:var(--ink);font-weight:800;font-size:13.5px;padding:9px 13px;border-radius:999px;border:1px solid var(--line);background:var(--surface)}
+.subnav a:hover{border-color:var(--teal)}
+section{padding:36px 0 8px}h2{font-size:30px;letter-spacing:-.035em;margin:0 0 8px;line-height:1.05}h3{letter-spacing:-.02em}.sub{color:var(--muted);line-height:1.65;margin:0 0 20px;max-width:760px;font-size:15.5px}
+.eyebrow{font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-weight:900;color:var(--teal);margin-bottom:8px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+.grid2{display:grid;grid-template-columns:1.12fr .88fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+label{font-size:11px;letter-spacing:.09em;text-transform:uppercase;font-weight:900;color:var(--muted);display:block;margin-bottom:8px}
+select,input[type=text],input[type=search]{width:100%;padding:0 12px;border-radius:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);min-height:46px}
+input[type=range]{width:100%;accent-color:var(--teal)}
+.nodes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.node{border:1.5px solid var(--line);background:var(--surface2);border-radius:14px;padding:12px;cursor:pointer;text-align:left;min-height:68px;width:100%;color:var(--ink)}
+.node.active{border-color:var(--teal);background:color-mix(in srgb,var(--teal) 10%,var(--surface));box-shadow:0 0 0 3px color-mix(in srgb,var(--teal) 18%,transparent)}
+.node b{display:block;font-size:14px}.node span{font-size:12px;color:var(--muted)}
+.badge{font-size:11px;font-weight:800;padding:4px 8px;border-radius:999px;display:inline-block;margin-top:6px}
+.b-good{background:#dcfce7;color:#166534}.b-bad{background:#fee2e2;color:#991b1b}.b-warn{background:#fef3c7;color:#92400e}
+@media(prefers-color-scheme:dark){.b-good{background:#052e1b;color:#86efac}.b-bad{background:#450a0a;color:#fca5a5}.b-warn{background:#451a03;color:#fcd34d}}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.actions .btn{flex:1;min-width:130px}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:14px;background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.controls .val{font-weight:900;color:var(--ink);font-size:14px}
+.switchrow{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.toggle{width:52px;height:30px;border-radius:99px;background:var(--line);border:0;position:relative;cursor:pointer;flex:0 0 auto;min-height:30px}
+.toggle i{position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.toggle.on{background:var(--teal2)}.toggle.on i{left:25px}
+.mono{font-family:"JetBrains Mono",monospace;font-size:12px;word-break:break-all;line-height:1.6}
+.kv{display:grid;grid-template-columns:122px 1fr;gap:8px 12px;font-size:13px}.kv dt{color:var(--muted);font-weight:700}.kv dd{margin:0}
+.result{border-radius:14px;padding:16px;margin-top:14px;border:1.5px solid var(--line);background:var(--surface2)}
+.result.pass{border-color:#22c55e;background:color-mix(in srgb,#22c55e 7%,var(--surface))}
+.result.fail{border-color:#ef4444;background:color-mix(in srgb,#ef4444 6%,var(--surface))}
+.verdict{font-size:20px;font-weight:900;letter-spacing:-.02em}.steps{margin:12px 0 0;padding-left:18px;line-height:1.7;font-size:14px}
+.log{height:230px;overflow:auto;background:#0b1220;color:#cbd5e1;border-radius:14px;padding:14px;font-family:"JetBrains Mono",monospace;font-size:12px;line-height:1.7}
+.log .ok{color:#34d399}.log .bad{color:#f87171}.log .dim{color:#64748b}.log .info{color:#7dd3fc}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:12px 10px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+tbody tr{cursor:pointer}tbody tr:hover{background:var(--surface2)}
+.bar{height:8px;background:var(--surface2);border-radius:99px;overflow:hidden;min-width:84px}.bar i{display:block;height:100%;background:var(--teal2);border-radius:99px;transition:width .4s}
+.bar.red i{background:#ef4444}.bar.amber i{background:#f59e0b}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:999px;padding:10px 16px;font-weight:800;cursor:pointer}
+.tab.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.codebox{background:#0b1220;border-radius:16px;overflow:hidden;margin-top:10px;border:1px solid #1e293b}
+.codehead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-bottom:1px solid #1e293b;color:#94a3b8;font-size:12px;font-family:"JetBrains Mono",monospace}
+pre{margin:0;padding:18px;overflow:auto;color:#e2e8f0;font-family:"JetBrains Mono",monospace;font-size:12.5px;line-height:1.65;max-height:540px}
+.flow{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}.step n{width:36px;height:36px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-weight:800;margin-bottom:10px;font-style:normal}.step b{display:block;margin-bottom:6px}.step p{margin:0;color:var(--muted);font-size:14px;line-height:1.6}
+.note{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--surface)}.note b{display:block;margin-bottom:6px}.note p{margin:0;color:var(--muted);line-height:1.6;font-size:14px}
+.leaves{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.leaf{font-family:"JetBrains Mono",monospace;font-size:10.5px;padding:6px 8px;border-radius:8px;background:var(--navy);color:#a5f3fc;border:1px solid #1e3a5f}
+.leaf.hot{background:#7f1d1d;color:#fecaca;border-color:#ef4444}
+.leaf.good{background:#052e1b;color:#86efac;border-color:#166534}
+.faq{border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden}
+.faq button{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:16px;font-weight:800;cursor:pointer;color:var(--ink);display:flex;justify-content:space-between;gap:12px}
+.faq .ans{display:none;padding:0 16px 16px;color:var(--muted);line-height:1.65;font-size:14.5px}
+.faq.open .ans{display:block}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.inspector{background:var(--navy);color:#e6edf7;border-radius:18px;padding:18px}
+.inspector .kv dt{color:#94a3b8}.inspector a{color:#2dd4bf}
+footer{padding:30px 0 44px;color:var(--muted);font-size:13px;line-height:1.7;border-top:1px solid var(--line);margin-top:36px}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:24px;background:var(--navy);color:#fff;padding:12px 18px;border-radius:999px;font-weight:800;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.25);max-width:92vw;text-align:center}.toast.show{opacity:1}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:end;margin-bottom:12px}.toolbar>div{flex:1;min-width:160px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}.kpi b{font-size:28px;display:block;line-height:1}.kpi span{font-size:12px;color:var(--muted);font-weight:700}
+@media(max-width:900px){.hero-grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.grid2,.grid3,.grid4,.flow,.compare,.controls{grid-template-columns:1fr}.nodes{grid-template-columns:1fr}table thead{display:none}table tr{display:block;padding:10px 0;border-bottom:1px solid var(--line)}table td{display:flex;justify-content:space-between;gap:12px;border:0;padding:6px 0}table td::before{content:attr(data-l);font-weight:800;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.06em}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<div class="topbar"><div class="logo">TAPE<span>AUDIT</span><small>Proof-of-Storage • TapeRelay Trust Layer</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><span class="pill"><span class="dot"></span> LIVE • REAL SHA-256</span><span class="pill" id="heroClock">v2.0 • 8 nodes • 5 files</span></div></div>
+<div class="hero-grid">
+<div>
+<h1>Prove a node <em>really kept</em> your file.</h1>
+<p>TapeRelay stores files on independent nodes — but nobody checks if a node still holds the file afterwards. TapeAudit sends random, unpredictable challenges, verifies every answer with SHA-256 Merkle proofs, and turns the results into a public trust score anyone can re-check.</p>
+<div class="herocta"><a class="btn btn-primary" href="#simulator">▶ Run a live audit</a><a class="btn btn-ghost" href="#scoreboard">Trust scoreboard</a><a class="btn btn-ghost" href="#code">Rust / TS / JS / Python</a><a class="btn btn-ghost" href="#history">Audit history</a></div>
+<div class="stats">
+<div class="stat"><b id="sTotal">0</b><span>Your challenges</span></div>
+<div class="stat"><b id="sPass">0</b><span>Proofs passed</span></div>
+<div class="stat"><b id="sFail">0</b><span>Proofs failed</span></div>
+<div class="stat"><b id="sRate">—</b><span>Your pass rate</span></div>
+</div>
+</div>
+<aside class="hero-panel" aria-label="Network health">
+<h3>Network health — live</h3>
+<div class="health-row"><span>Nodes monitored</span><b id="hNodes">8</b></div>
+<div class="health-row"><span>Trusted (≥90%)</span><b id="hTrusted">—</b></div>
+<div class="health-row"><span>Flagged (&lt;70%)</span><b id="hFlagged" style="color:#fca5a5">—</b></div>
+<div class="health-row"><span>Average trust</span><b id="hAvg">—</b></div>
+<div class="gauge"><i id="hGauge" style="width:0%"></i></div>
+<div style="font-size:12px;color:#94a3b8;line-height:1.5">Health updates instantly with every challenge you run. No server — all verification happens in your browser.</div>
+<div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn btn-primary btn-sm" id="btnHeroAuto">Start Auto-Audit</button><button class="btn btn-ghost btn-sm" id="btnHero10">Run 10 rounds</button></div>
+</aside>
+</div>
+</div></header>
+
+<nav class="subnav"><div class="wrap"><a href="#simulator">Simulator</a><a href="#chart">Trust chart</a><a href="#scoreboard">Scoreboard</a><a href="#compare">Compare nodes</a><a href="#history">History &amp; export</a><a href="#how">How it works</a><a href="#code">Code Lab</a><a href="#faq">FAQ</a></div></nav>
+
+<main class="wrap">
+<!-- OVERVIEW KPIs -->
+<section style="padding-top:22px">
+<div class="grid4">
+<div class="kpi"><span>🔐 Cryptographic proof</span><b style="margin-top:8px">SHA-256</b><span>Merkle root verification — not a ping, not a promise</span></div>
+<div class="kpi"><span>🎲 Unpredictable</span><b style="margin-top:8px">Random chunk</b><span>Node never knows which chunk comes next</span></div>
+<div class="kpi"><span>⏱️ Latency matters</span><b style="margin-top:8px">Budget control</b><span>You set the timeout — slow = failed</span></div>
+<div class="kpi"><span>📤 Exportable</span><b style="margin-top:8px">JSON / CSV</b><span>Download every audit for your own records</span></div>
+</div>
+</section>
+
+<section id="simulator">
+<div class="eyebrow">Interactive • No install • No keys</div>
+<h2>Live Audit Simulator — now with Auto-Audit, budget &amp; Merkle explorer</h2>
+<p class="sub">Your browser builds a real Merkle tree, picks a random chunk, asks the node for that chunk + its Merkle path, then re-computes the root. If it doesn't match — the node fails. New in v2: 8 nodes, 5 files, adjustable latency budget, continuous auto-audit, a visual Merkle leaf explorer, and a full audit history you can download.</p>
+<div class="grid2">
+<div class="card">
+<label for="fileSel">1 — Choose a stored file</label>
+<select id="fileSel">
+<option value="0">report-q3.pdf — 8 chunks • TapeRelay manifest</option>
+<option value="1">land-record-262.pdf — 8 chunks • TapeRelay manifest</option>
+<option value="2">factory-energy-log.csv — 16 chunks • TapeRelay manifest</option>
+<option value="3">tapeout-demo-reel.mp4 — 12 chunks • video manifest</option>
+<option value="4">citizen-archive-2026.zip — 16 chunks • archive manifest</option>
+</select>
+<div style="height:14px"></div>
+<label>2 — Choose a node to challenge <span style="text-transform:none;letter-spacing:0;color:var(--ink)" id="nodeCountLabel"></span></label>
+<div class="nodes" id="nodePicker"></div>
+
+<div class="controls">
+<div>
+<label for="budgetRange">Latency budget — <span class="val" id="budgetVal">1100 ms</span></label>
+<input type="range" id="budgetRange" min="400" max="2000" step="100" value="1100">
+<div style="font-size:12px;color:var(--muted);line-height:1.5">Stricter budget catches slow nodes. Looser budget is kinder to distant nodes.</div>
+</div>
+<div>
+<label for="batchSel">Batch size</label>
+<select id="batchSel"><option value="5">5 rounds</option><option value="10" selected>10 rounds</option><option value="25">25 rounds — stress test</option><option value="50">50 rounds — deep audit</option></select>
+<div class="switchrow" style="margin-top:12px"><div><b style="font-size:14px">Auto-Audit</b><div style="font-size:12px;color:var(--muted)">Random node + file every 1.8s</div></div><button class="toggle" id="autoToggle" aria-label="Toggle auto audit"><i></i></button></div>
+</div>
+</div>
+
+<div style="height:14px"></div>
+<label>File manifest — computed live + Merkle leaves</label>
+<div class="mono" id="manifestBox" style="background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px">Building Merkle tree…</div>
+<div class="leaves" id="leafBox"></div>
+<div style="font-size:12px;color:var(--muted);margin-top:8px">Each leaf = SHA-256 of one chunk. The challenged leaf lights up — green if it verified, red if the node cheated.</div>
+
+<div class="actions">
+<button class="btn btn-dark" id="btnSingle">⚡ Run 1 Challenge</button>
+<button class="btn btn-primary" id="btnBatch">Run Batch</button>
+<button class="btn btn-outline" id="btnRandom">🎲 Random node</button>
+<button class="btn btn-outline" id="btnReset">Reset</button>
+</div>
+<div class="result" id="resultBox"><div class="verdict">Ready — pick a node and run a challenge</div><p style="margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.6">Honest nodes return the exact chunk. Gamma returns corrupted data. Delta and Zeta are slow. Eta cheats about half the time. Verification is real SHA-256 — no fake results.</p></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn btn-teal-outline btn-sm" id="btnCopyProof">Copy last proof</button><button class="btn btn-outline btn-sm" id="btnDownloadLast">Download last audit (JSON)</button></div>
+</div>
+
+<div>
+<div class="card" style="margin-bottom:14px">
+<label>Audit detail — last challenge</label>
+<dl class="kv">
+<dt>Node</dt><dd id="dNode">—</dd>
+<dt>Chunk asked</dt><dd class="mono" id="dChunk">—</dd>
+<dt>Chunk hash</dt><dd class="mono" id="dHash">—</dd>
+<dt>Proof path</dt><dd class="mono" id="dProof">—</dd>
+<dt>Expected root</dt><dd class="mono" id="dRoot">—</dd>
+<dt>Computed root</dt><dd class="mono" id="dComputed">—</dd>
+<dt>Latency</dt><dd id="dLatency">—</dd>
+<dt>Verdict</dt><dd id="dVerdict">—</dd>
+</dl>
+<ol class="steps" id="stepList"><li>Waiting for first challenge…</li></ol>
+</div>
+<div class="card"><label>Live audit log <span style="float:right;text-transform:none;letter-spacing:0"><button id="btnClearLog" style="min-height:28px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-weight:800;font-size:12px">Clear</button></span></label><div class="log" id="logBox"><div class="dim">[TapeAudit v2] Auditor ready. Merkle engine: SHA-256 (WebCrypto).</div><div class="dim">[Tip] Try Auto-Audit and watch gamma + eta fall in the chart below.</div></div></div>
+</div>
+</div>
+</section>
+
+<section id="chart">
+<div class="eyebrow">Live visualisation</div>
+<h2>Trust over time</h2>
+<p class="sub">Every challenge appends a point. Honest nodes stay flat and high. Cheaters slope down — you can literally see trust being lost. The chart is drawn from the same live data as the scoreboard.</p>
+<div class="card">
+<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between"><div style="display:flex;gap:8px;flex-wrap:wrap" id="chartLegend"></div><select id="chartNodeSel" style="width:auto;min-width:180px"><option value="all">All nodes</option></select></div>
+<div id="chartWrap" style="margin-top:16px;overflow:hidden"><svg id="trustChart" viewBox="0 0 900 260" width="100%" height="260" role="img" aria-label="Trust score chart" style="background:var(--surface2);border-radius:14px;border:1px solid var(--line)"></svg></div>
+<div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--muted)"><span>● X = challenge number</span><span>● Y = trust %</span><span>● Dashed line = 70% flag threshold</span><span id="chartMeta">Seeded history + your live runs</span></div>
+</div>
+</section>
+
+<section id="scoreboard">
+<div class="eyebrow">Public trust • Updated live</div>
+<h2>Node Trust Scoreboard</h2>
+<p class="sub">Trust = pass rate. Below 70% a node is flagged — nobody should store new files with it. Click any row to inspect that node in detail. Search, filter and sort without leaving the page.</p>
+<div class="toolbar">
+<div><label for="searchNodes">Search nodes</label><input type="search" id="searchNodes" placeholder="e.g. gamma, dhaka, honest…"></div>
+<div><label for="filterStatus">Filter by status</label><select id="filterStatus"><option value="all">All statuses</option><option value="trusted">Trusted only</option><option value="watch">Watch only</option><option value="flagged">Flagged only</option></select></div>
+<div><label for="sortSel">Sort by</label><select id="sortSel"><option value="trust-desc">Trust — high to low</option><option value="trust-asc">Trust — low to high</option><option value="latency-asc">Latency — fastest first</option><option value="total-desc">Most audited</option></select></div>
+</div>
+<div class="grid2" style="align-items:start">
+<div class="card" style="padding:6px 16px;overflow:hidden"><table><thead><tr><th>Node</th><th>Status</th><th>Trust</th><th>Pass / Fail</th><th>Avg latency</th><th>Streak</th></tr></thead><tbody id="scoreBody"></tbody></table><div id="noResults" style="display:none;padding:18px;color:var(--muted);text-align:center">No nodes match your filter.</div></div>
+<div class="inspector" id="inspector">
+<div style="font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#7dd3fc;font-weight:900">Node inspector</div>
+<h3 id="inspTitle" style="margin:8px 0 4px;font-size:22px">Select a node</h3>
+<p id="inspDesc" style="color:#cbd5e1;line-height:1.6;margin:0 0 14px;font-size:14px">Click a row on the scoreboard or a node card in the simulator to see its full profile, recent results and recommendation.</p>
+<dl class="kv" id="inspKv">
+<dt>Trust</dt><dd id="inspTrust">—</dd><dt>Passed</dt><dd id="inspPass">—</dd><dt>Failed</dt><dd id="inspFail">—</dd><dt>Avg latency</dt><dd id="inspLat">—</dd><dt>Behaviour</dt><dd id="inspBeh">—</dd><dt>Verdict</dt><dd id="inspVerdict">—</dd>
+</dl>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:16px"><button class="btn btn-primary btn-sm" id="btnInspChallenge">Challenge this node</button><button class="btn btn-ghost btn-sm" id="btnInsp10">Audit ×10</button></div>
+</div>
+</div>
+<p style="color:var(--muted);font-size:13px;margin-top:10px">Scores start from seeded demo history (labelled as such) and update live with every challenge <em>you</em> run. Your runs are never mixed into the seed without being counted in History below.</p>
+</section>
+
+<section id="compare">
+<h2>Compare two nodes — head to head</h2>
+<p class="sub">Pick any two nodes and see who you should actually store with — trust, speed, consistency and a plain-English recommendation.</p>
+<div class="card">
+<div class="compare">
+<div><label for="cmpA">Node A</label><select id="cmpA"></select></div>
+<div><label for="cmpB">Node B</label><select id="cmpB"></select></div>
+</div>
+<div id="cmpResult" style="margin-top:16px"></div>
+</div>
+</section>
+
+<section id="history">
+<h2>Audit History &amp; Export</h2>
+<p class="sub">Every challenge you run in this session is recorded here — timestamp, node, file, chunk, latency, verdict and both root hashes. Download it and verify it anywhere. Nothing leaves your browser unless you download it.</p>
+<div class="card">
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"><button class="btn btn-dark btn-sm" id="btnExportJson">⬇ Download JSON</button><button class="btn btn-outline btn-sm" id="btnExportCsv">⬇ Download CSV</button><button class="btn btn-outline btn-sm" id="btnCopyHistory">Copy summary</button><span style="margin-left:auto;font-weight:800;font-size:13px;color:var(--muted)" id="histCount">0 audits in this session</span></div>
+<div style="overflow:auto;max-height:420px"><table><thead><tr><th>Time</th><th>Node</th><th>File</th><th>Chunk</th><th>Latency</th><th>Result</th></tr></thead><tbody id="histBody"><tr><td colspan="6" style="text-align:center;color:var(--muted);padding:22px">No audits yet — run a challenge above.</td></tr></tbody></table></div>
+</div>
+</section>
+
+<section id="how">
+<h2>How it works — in 8 steps</h2>
+<p class="sub">The randomness is the whole trick. Because the node never knows which chunk will be asked, the only way to always pass is to keep the whole file.</p>
+<div class="flow">
+<div class="step"><n>1</n><b>Read the manifest</b><p>Auditor takes the file's public manifest — its Merkle root hash.</p></div>
+<div class="step"><n>2</n><b>Pick a random chunk</b><p>A chunk index is drawn at random. It cannot be predicted in advance.</p></div>
+<div class="step"><n>3</n><b>Send the challenge</b><p>“Return chunk #N of this file — with proof.”</p></div>
+<div class="step"><n>4</n><b>Node responds</b><p>Chunk data + the Merkle path (sibling hashes up to the root).</p></div>
+<div class="step"><n>5</n><b>Hash the chunk</b><p>SHA-256 of the returned chunk must start the path correctly.</p></div>
+<div class="step"><n>6</n><b>Climb to the root</b><p>Combine hashes level by level. Final value must equal the manifest root.</p></div>
+<div class="step"><n>7</n><b>Measure latency</b><p>Slow answers lose score too — storage you can't retrieve in time isn't storage.</p></div>
+<div class="step"><n>8</n><b>Update the score</b><p>Pass / fail + latency are recorded. Repeat often — trust is earned continuously.</p></div>
+</div>
+<div class="grid3" style="margin-top:14px">
+<div class="note"><b>vs. simple download check</b><p>A download check only proves the file was OK at download time. TapeAudit proves a <em>specific node</em> holds a <em>specific chunk right now</em> — repeatedly, without downloading the whole file.</p></div>
+<div class="note"><b>vs. trusting the operator</b><p>“Trust me” doesn't scale when anyone can run a node. A public, re-verifiable score does. Anyone can re-run the same proof in their browser.</p></div>
+<div class="note"><b>vs. Filecoin-grade proofs</b><p>Filecoin's Proof of Replication is stronger but far heavier. TapeAudit is the practical audit layer for TapeRelay today — light, frequent, and public.</p></div>
+</div>
+</section>
+
+<section id="code">
+<h2>Code Lab — Rust · TypeScript · JavaScript · Python</h2>
+<p class="sub">The same audit logic in four languages. Rust for the production verifier core, TypeScript for the auditor service, JavaScript for the web scoreboard, Python for quick scripting and research — the exact algorithm running in the simulator above.</p>
+<div class="tabs" role="tablist">
+<button class="tab active" data-tab="rust">🦀 Rust — verifier.rs</button>
+<button class="tab" data-tab="ts">TypeScript — auditor.ts</button>
+<button class="tab" data-tab="js">JavaScript — scoreboard.js</button>
+<button class="tab" data-tab="py">🐍 Python — audit.py</button>
+</div>
+<div class="codebox"><div class="codehead"><span id="codeName">verifier.rs — Merkle proof verification (production core)</span><span style="display:flex;gap:8px"><button class="btn btn-primary btn-sm" id="btnCopy">Copy code</button><button class="btn btn-ghost btn-sm" id="btnDownloadCode">Download file</button></span></div>
+<pre id="codePre"></pre></div>
+<div class="grid3" style="margin-top:14px">
+<div class="note"><b>Why Rust for the core?</b><p>Verification runs on every challenge, on untrusted input. Rust gives memory safety, no GC pauses, and one binary the auditor, CLI and future on-chain checker can all share.</p></div>
+<div class="note"><b>Why TypeScript for the auditor?</b><p>The auditor is a network service — scheduling random challenges, timing responses, publishing results. Typed async code keeps that reliable and readable.</p></div>
+<div class="note"><b>Why JS + Python for reach?</b><p>JS runs anywhere with zero install (this page). Python lets researchers and students prototype an auditor in an afternoon and test ideas fast.</p></div>
+</div>
+<div class="card" style="margin-top:14px"><b>Integrate in 3 lines (concept API)</b><pre style="background:#0b1220;border-radius:12px;margin-top:10px;max-height:none">const result = await tapeaudit.challenge({ node: "node-alpha", file: manifestRoot });
+if (!result.passed) flagNode(result.nodeId, result.reason);
+// result: { passed, latencyMs, chunk, computedRoot, expectedRoot }</pre><p style="color:var(--muted);line-height:1.6;margin:10px 0 0;font-size:14px">Production path: run the Rust verifier as a service, publish signed results as TapeRelay pointers, and mirror the scoreboard so anyone can verify without trusting the auditor.</p></div>
+</section>
+
+<section id="faq">
+<h2>FAQ — plain answers</h2>
+<div class="faq" id="faqBox">
+<div class="faq-item"><button>Can a node cheat by keeping only some chunks? <span>＋</span></button><div class="ans">No — not reliably. Challenges are random, so a node missing 1 of 8 chunks fails about 1 in 8 audits. Over 50 audits that's a &gt;99.9% chance of being caught. The more audits, the safer you are.</div></div>
+<div class="faq-item"><button>What if a node is honest but slow? <span>＋</span></button><div class="ans">It fails the latency budget you set. That's intentional: storage you can't retrieve in time isn't useful storage. Operators can improve by moving closer or upgrading their link — the scoreboard makes that visible.</div></div>
+<div class="faq-item"><button>Do I need to download the whole file to audit it? <span>＋</span></button><div class="ans">No. You only need the manifest root (a single hash) plus the one challenged chunk and its short Merkle path — a few hundred bytes, not the whole file.</div></div>
+<div class="faq-item"><button>Can anyone run an auditor? <span>＋</span></button><div class="ans">Yes — for public files, anyone with the manifest can challenge any node. That's the point: trust shouldn't depend on one official checker.</div></div>
+<div class="faq-item"><button>What about private / encrypted files? <span>＋</span></button><div class="ans">Only the owner (who holds the key / manifest for the encrypted chunks) can audit them. TapeAudit doesn't need your keys — it works on hashes.</div></div>
+</div>
+</section>
+
+<section>
+<h2>Honest limits — no hiding</h2>
+<p class="sub">A tool people trust has to say what it cannot do.</p>
+<div class="grid3">
+<div class="note"><b>⚠️ Fetch-on-challenge</b><p>A node could delete the file and fetch it from another node when challenged. Filecoin fights this with Proof of Replication; TapeAudit v1 is an audit tool, not a Filecoin-grade cryptographic proof.</p></div>
+<div class="note"><b>⚠️ A pass is a moment</b><p>Passing today doesn't guarantee the file is there tomorrow. The answer is frequency — many random checks over time, which is what the scoreboard and Auto-Audit measure.</p></div>
+<div class="note"><b>⚠️ Private files</b><p>Encrypted / private files can only be audited by their owner, who holds the key. Public files can be audited by anyone — that's where third-party trust matters most.</p></div>
+</div>
+<div class="card" style="margin-top:14px"><b>Why now?</b><p style="color:var(--muted);line-height:1.7;margin:8px 0 0">Today TapeRelay runs on official nodes. The moment third-party nodes open and operators start earning from storage, everyone will ask one question: <strong style="color:var(--ink)">which nodes can I trust?</strong> TapeAudit is the answer built before it's needed — challenge, verify, score, publish. Researched across web, GitHub and X (Twitter): no equivalent exists for TapeRelay yet. The same model is proven at Filecoin (Proof of Replication) and Solana's Tapedrive (proof-of-access).</p></div>
+</section>
+</main>
+<footer><div class="wrap">TapeAudit v2 — proof-of-storage auditing for TapeRelay nodes. Demo runs 100% in your browser with real SHA-256 Merkle verification; no server, no network calls, no keys. Production path: signed results published as pointers, scoreboard hosted for public verification. • Built for the TapeRelay incentive — deadline 14 Dec 2026.<br><span style="opacity:.8">Files, nodes and seeded history on this page are a labelled demo dataset. Every verification you trigger is computed live from real hashes.</span></div></footer>
+<div class="toast" id="toast">Copied ✓</div>
+
+<script>
+var FILES=[
+ {name:"report-q3.pdf",chunks:["TapeRelay quarterly report — page 1: storage summary","page 2: node uptime and replication factor 3","page 3: download integrity checks, hash match 100%","page 4: bandwidth and latency by region","page 5: incident log — one node offline 14 min","page 6: recovery — file re-replicated to node-delta","page 7: cost summary in BEM","page 8: signatures and manifest root"]},
+ {name:"land-record-262.pdf",chunks:["Khatian no. 262 — owner record, page 1","Plot map reference and boundary, page 2","Mutation history 1998-2026, page 3","Tax receipt scan, page 4","Surveyor attestation, page 5","Previous deed chain, page 6","Court clearance note, page 7","Digital signature block, page 8"]},
+ {name:"factory-energy-log.csv",chunks:Array.from({length:16},function(_,i){return "2026-11-"+String(i+1).padStart(2,"0")+",kwh="+(4200+i*137)+",peak="+(310+i*9)+",shift="+(i%3+1)})},
+ {name:"tapeout-demo-reel.mp4",chunks:Array.from({length:12},function(_,i){return "reel segment "+(i+1)+" — frame range "+(i*240)+"-"+((i+1)*240)+", codec h264, checksum segment"})},
+ {name:"citizen-archive-2026.zip",chunks:Array.from({length:16},function(_,i){return "archive block "+(i+1)+" — documents batch "+(100+i)+", compressed, index entry "+(i*7+3)})}
+];
+var NODES=[
+ {id:"node-alpha",label:"node-alpha",desc:"Honest • fast • Dhaka",kind:"good",honest:1,lat:[40,120],seed:{p:47,f:1,lat:82},beh:"Honest, fast, stable"},
+ {id:"node-beta",label:"node-beta",desc:"Honest • slower link",kind:"good",honest:1,lat:[180,420],seed:{p:44,f:2,lat:260},beh:"Honest, mid latency"},
+ {id:"node-gamma",label:"node-gamma ⚠",desc:"Deleted the file • fakes answers",kind:"bad",honest:0,lat:[60,200],seed:{p:19,f:23,lat:140},beh:"Cheater — returns corrupted data"},
+ {id:"node-delta",label:"node-delta",desc:"Flaky • sometimes times out",kind:"warn",honest:.72,lat:[300,1500],seed:{p:31,f:9,lat:480},beh:"Flaky — honest but often too slow"},
+ {id:"node-epsilon",label:"node-epsilon",desc:"Honest • new node",kind:"good",honest:1,lat:[90,220],seed:{p:12,f:0,lat:150},beh:"Honest newcomer, small history"},
+ {id:"node-zeta",label:"node-zeta",desc:"Honest • very slow • remote",kind:"warn",honest:1,lat:[900,1900],seed:{p:28,f:14,lat:1250},beh:"Honest but very slow link"},
+ {id:"node-eta",label:"node-eta ⚠",desc:"Intermittent • cheats ~50%",kind:"bad",honest:.48,lat:[70,260],seed:{p:22,f:21,lat:155},beh:"Intermittent cheater — coin-flip honesty"},
+ {id:"node-theta",label:"node-theta",desc:"Honest • premium • fastest",kind:"good",honest:1,lat:[25,80],seed:{p:58,f:0,lat:52},beh:"Premium honest, fastest on network"}
+];
+var COLORS={"node-alpha":"#14b8a6","node-beta":"#38bdf8","node-gamma":"#ef4444","node-delta":"#f59e0b","node-epsilon":"#a78bfa","node-zeta":"#fb923c","node-eta":"#f472b6","node-theta":"#34d399"};
+var state={selected:"node-alpha",tree:null,fileIdx:0,running:false,auto:false,autoTimer:null,budget:1100,lastAudit:null,inspect:"node-alpha"};
+var stats={},streaks={},history=[],chartSeries={};
+NODES.forEach(function(n){stats[n.id]={p:n.seed.p,f:n.seed.f,latSum:n.seed.lat*(n.seed.p+n.seed.f),latN:n.seed.p+n.seed.f};streaks[n.id]=n.seed.f===0?Math.min(n.seed.p,12):0;chartSeries[n.id]=[];var t=n.seed.p+n.seed.f;var base=Math.round(n.seed.p/t*100);for(var i=0;i<12;i++){chartSeries[n.id].push(Math.max(0,Math.min(100,base+Math.round((Math.random()-0.5)*4))))}});
+var totals={run:0,pass:0,fail:0};
+function $(id){return document.getElementById(id)}
+function enc(s){return new TextEncoder().encode(s)}
+async function sha256hex(data){var buf=typeof data==="string"?enc(data):data;var h=await crypto.subtle.digest("SHA-256",buf);return Array.from(new Uint8Array(h)).map(function(b){return b.toString(16).padStart(2,"0")}).join("")}
+async function hashPair(a,b){var ab=new Uint8Array(64);function put(hex,off){for(var i=0;i<32;i++)ab[off+i]=parseInt(hex.substr(i*2,2),16)}put(a,0);put(b,32);return sha256hex(ab)}
+async function buildTree(chunks){var leaves=[];for(var i=0;i<chunks.length;i++)leaves.push(await sha256hex(chunks[i]));var levels=[leaves];var cur=leaves;while(cur.length>1){var nxt=[];for(var j=0;j<cur.length;j+=2){var a=cur[j],b=cur[j+1]||cur[j];nxt.push(await hashPair(a,b))}levels.push(nxt);cur=nxt}return{leaves:leaves,levels:levels,root:cur[0]}}
+function getProof(tree,idx){var path=[];var i=idx;for(var L=0;L<tree.levels.length-1;L++){var lvl=tree.levels[L];var sib=i%2===0?i+1:i-1;var sh=lvl[sib]!==undefined?lvl[sib]:lvl[i];path.push({hash:sh,side:i%2===0?"right":"left"});i=Math.floor(i/2)}return path}
+async function verifyProof(chunk,path,root){var h=await sha256hex(chunk);var leaf=h;for(var k=0;k<path.length;k++){h=path[k].side==="right"?await hashPair(h,path[k].hash):await hashPair(path[k].hash,h)}return{ok:h===root,computed:h,leaf:leaf}}
+function short(h){return h?h.slice(0,16)+"…"+h.slice(-6):"—"}
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");setTimeout(function(){t.classList.remove("show")},2000)}
+function log(msg,cls){var d=document.createElement("div");if(cls)d.className=cls;d.textContent=msg;$("logBox").appendChild(d);$("logBox").scrollTop=1e6}
+function trust(id){var s=stats[id];var t=s.p+s.f;return t?Math.round(s.p/t*100):100}
+function statusOf(sc){return sc>=90?"trusted":sc>=70?"watch":"flagged"}
+function statusBadge(sc){if(sc>=90)return '<span class="badge b-good">● TRUSTED</span>';if(sc>=70)return '<span class="badge b-warn">● WATCH</span>';return '<span class="badge b-bad">● FLAGGED — DO NOT STORE</span>'}
+function avgLat(id){var s=stats[id];return s.latN?Math.round(s.latSum/s.latN):0}
+function renderHealth(){var tr=NODES.filter(function(n){return trust(n.id)>=90}).length;var fl=NODES.filter(function(n){return trust(n.id)<70}).length;var avg=Math.round(NODES.reduce(function(a,n){return a+trust(n.id)},0)/NODES.length);$("hTrusted").textContent=tr+" / "+NODES.length;$("hFlagged").textContent=fl;$("hAvg").textContent=avg+"%";$("hGauge").style.width=avg+"%";$("hNodes").textContent=NODES.length}
+function renderPicker(){$("nodePicker").innerHTML=NODES.map(function(n){return '<button class="node'+(state.selected===n.id?" active":"")+'" data-node="'+n.id+'"><b>'+n.label+'</b><span>'+n.desc+'</span><br><span class="badge '+(n.kind==="good"?"b-good":n.kind==="bad"?"b-bad":"b-warn")+'">Trust '+trust(n.id)+'% • '+avgLat(n.id)+'ms</span></button>'}).join("");Array.prototype.forEach.call(document.querySelectorAll("[data-node]"),function(b){b.onclick=function(){state.selected=b.getAttribute("data-node");state.inspect=state.selected;renderPicker();renderInspector()}});$("nodeCountLabel").textContent="— "+NODES.length+" nodes"}
+function filteredNodes(){var q=($("searchNodes").value||"").toLowerCase();var f=$("filterStatus").value;var sort=$("sortSel").value;var list=NODES.filter(function(n){var sc=trust(n.id);if(f!=="all"&&statusOf(sc)!==f)return false;if(q&&!(n.id+" "+n.desc+" "+n.beh).toLowerCase().includes(q))return false;return true});list.sort(function(a,b){if(sort==="trust-desc")return trust(b.id)-trust(a.id);if(sort==="trust-asc")return trust(a.id)-trust(b.id);if(sort==="latency-asc")return avgLat(a.id)-avgLat(b.id);return (stats[b.id].p+stats[b.id].f)-(stats[a.id].p+stats[a.id].f)});return list}
+function renderBoard(){var list=filteredNodes();$("noResults").style.display=list.length?"none":"block";$("scoreBody").innerHTML=list.map(function(n){var s=stats[n.id];var sc=trust(n.id);return "<tr data-insp='"+n.id+"'><td data-l='Node'><b>"+n.id+"</b><div style='font-size:12px;color:var(--muted)'>"+n.desc+"</div></td><td data-l='Status'>"+statusBadge(sc)+"</td><td data-l='Trust'><div style='display:flex;align-items:center;gap:8px'><div class='bar "+(sc<70?"red":sc<90?"amber":"")+"'><i style='width:"+sc+"%'></i></div><b>"+sc+"%</b></div></td><td data-l='Pass/Fail'>"+s.p+" / "+s.f+"</td><td data-l='Avg latency'>"+avgLat(n.id)+" ms</td><td data-l='Streak'>"+(streaks[n.id]>0?"🔥 "+streaks[n.id]+" pass":"—")+"</td></tr>"}).join("");Array.prototype.forEach.call(document.querySelectorAll("[data-insp]"),function(r){r.onclick=function(){state.inspect=r.getAttribute("data-insp");renderInspector()}})}
+function renderInspector(){var n=NODES.find(function(x){return x.id===state.inspect})||NODES[0];var sc=trust(n.id);$("inspTitle").textContent=n.id;$("inspDesc").textContent=n.desc+" — "+n.beh+".";$("inspTrust").textContent=sc+"% ("+statusOf(sc).toUpperCase()+")";$("inspPass").textContent=stats[n.id].p;$("inspFail").textContent=stats[n.id].f;$("inspLat").textContent=avgLat(n.id)+" ms avg • range "+n.lat[0]+"–"+n.lat[1]+" ms";$("inspBeh").textContent=n.beh;$("inspVerdict").innerHTML=sc>=90?"✅ Safe to store — consistently honest":sc>=70?"⚠️ Use with caution — replicate elsewhere too":"🚫 Do NOT store new files here"}
+function renderStats(){$("sTotal").textContent=totals.run;$("sPass").textContent=totals.pass;$("sFail").textContent=totals.fail;$("sRate").textContent=totals.run?Math.round(totals.pass/totals.run*100)+"%":"—"}
+function renderLeaves(hotIdx,hotState){if(!state.tree){$("leafBox").innerHTML="";return}$("leafBox").innerHTML=state.tree.leaves.map(function(h,i){var cls=i===hotIdx?(hotState==="pass"?"leaf good":hotState==="fail"?"leaf hot":"leaf"):"leaf";return '<span class="'+cls+'" title="'+h+'">L'+i+' '+h.slice(0,8)+'…</span>'}).join("")}
+function renderChart(){var sel=$("chartNodeSel").value;var svg=$("trustChart");var W=900,H=260,P=36;var ids=sel==="all"?NODES.map(function(n){return n.id}):[sel];var maxLen=0;ids.forEach(function(id){maxLen=Math.max(maxLen,chartSeries[id].length)});if(maxLen<2)maxLen=2;var parts=[];parts.push('<line x1="'+P+'" y1="'+(H-P)+'" x2="'+(W-12)+'" y2="'+(H-P)+'" stroke="#94a3b8" stroke-width="1"/>');parts.push('<line x1="'+P+'" y1="12" x2="'+P+'" y2="'+(H-P)+'" stroke="#94a3b8" stroke-width="1"/>');[0,50,70,100].forEach(function(v){var y=12+(100-v)/100*(H-P-12);parts.push('<line x1="'+P+'" y1="'+y+'" x2="'+(W-12)+'" y2="'+y+'" stroke="'+(v===70?"#ef4444":"#cbd5e1")+'" stroke-width="'+(v===70?1.4:0.7)+'" '+(v===70?'stroke-dasharray="6 5"':'')+' opacity="0.7"/><text x="4" y="'+(y+4)+'" font-size="11" fill="#64748b" font-family="JetBrains Mono">'+v+'%</text>')});ids.forEach(function(id){var s=chartSeries[id];if(s.length<2)return;var pts=s.map(function(v,i){var x=P+i/(maxLen-1)*(W-P-14);var y=12+(100-v)/100*(H-P-12);return x.toFixed(1)+","+y.toFixed(1)}).join(" ");parts.push('<polyline fill="none" stroke="'+COLORS[id]+'" stroke-width="2.4" stroke-linejoin="round" points="'+pts+'"/>');var last=s[s.length-1];var lx=P+(s.length-1)/(maxLen-1)*(W-P-14);var ly=12+(100-last)/100*(H-P-12);parts.push('<circle cx="'+lx+'" cy="'+ly+'" r="4" fill="'+COLORS[id]+'"/>')});svg.innerHTML=parts.join("");$("chartLegend").innerHTML=ids.map(function(id){return '<span style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:800"><span style="width:10px;height:10px;border-radius:50%;background:'+COLORS[id]+';display:inline-block"></span>'+id+' '+trust(id)+'%</span>'}).join("");$("chartMeta").textContent=maxLen+" points per node • updates live"}
+function renderHistory(){$("histCount").textContent=history.length+" audits in this session";if(!history.length){$("histBody").innerHTML='<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:22px">No audits yet — run a challenge above.</td></tr>';return}$("histBody").innerHTML=history.slice().reverse().slice(0,80).map(function(h){return "<tr style='cursor:default'><td data-l='Time'>"+h.time+"</td><td data-l='Node'><b>"+h.node+"</b></td><td data-l='File'>"+h.file+"</td><td data-l='Chunk'>#"+h.chunk+"</td><td data-l='Latency'>"+h.latency+" ms</td><td data-l='Result'>"+(h.pass?'<span class="badge b-good">PASS</span>':'<span class="badge b-bad">FAIL</span>')+"</td></tr>"}).join("")}
+function renderCompare(){var a=NODES.find(function(n){return n.id===$("cmpA").value})||NODES[0];var b=NODES.find(function(n){return n.id===$("cmpB").value})||NODES[1];function cell(n){var sc=trust(n.id);return '<div style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:16px"><b style="font-size:18px">'+n.id+'</b><div style="color:var(--muted);font-size:13px;margin:4px 0 10px">'+n.beh+'</div><div class="bar '+(sc<70?"red":sc<90?"amber":"")+'"><i style="width:'+sc+'%"></i></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;font-size:13px"><span>Trust <b>'+sc+'%</b></span><span>Avg <b>'+avgLat(n.id)+' ms</b></span><span>Passed <b>'+stats[n.id].p+'</b></span><span>Failed <b>'+stats[n.id].f+'</b></span></div></div>'}var winner=trust(a.id)===trust(b.id)?(avgLat(a.id)<=avgLat(b.id)?a:b):(trust(a.id)>trust(b.id)?a:b);$("cmpResult").innerHTML='<div class="compare">'+cell(a)+cell(b)+'</div><div style="margin-top:12px;background:color-mix(in srgb,var(--teal) 9%,var(--surface));border:1px solid var(--line);border-radius:12px;padding:14px"><b>Recommendation:</b> Store with <b>'+winner.id+'</b> — '+(trust(winner.id)>=90?"highest trust and proven consistency.":trust(winner.id)>=70?"better of the two, but keep a second replica elsewhere.":"neither is ideal; pick the less-bad one only with extra replicas.")+'</div>'}
+function refreshAll(){renderPicker();renderBoard();renderStats();renderHealth();renderChart();renderHistory();renderInspector();renderCompare()}
+async function loadFile(){state.fileIdx=parseInt($("fileSel").value,10);var f=FILES[state.fileIdx];state.tree=await buildTree(f.chunks);$("manifestBox").innerHTML="File: <b>"+f.name+"</b> • Chunks: "+f.chunks.length+" • Levels: "+state.tree.levels.length+"<br>Root: "+short(state.tree.root)+"<br><span style='color:var(--muted)'>Full root: "+state.tree.root+"</span>";renderLeaves(-1,null);log("[manifest] "+f.name+" — "+f.chunks.length+" chunks, root "+short(state.tree.root),"dim")}
+function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+async function runChallenge(opts){
+ opts=opts||{};if(state.running||!state.tree)return false;state.running=true;$("btnSingle").disabled=true;$("btnBatch").disabled=true;
+ var node=NODES.find(function(n){return n.id===(opts.nodeId||state.selected)});if(opts.randomFile){state.fileIdx=Math.floor(Math.random()*FILES.length);$("fileSel").value=String(state.fileIdx);await loadFile()}
+ var f=FILES[state.fileIdx];var idx=Math.floor(Math.random()*f.chunks.length);
+ var latency=Math.round(node.lat[0]+Math.random()*(node.lat[1]-node.lat[0]));var honestRoll=Math.random()<node.honest;
+ log("[challenge] → "+node.id+" : return chunk #"+idx+" of "+f.name+" + Merkle path","info");
+ $("stepList").innerHTML="<li>Challenge sent — random chunk #"+idx+" (unpredictable)</li><li>Waiting for node response…</li>";
+ await sleep(Math.min(latency,700));
+ var chunk=f.chunks[idx];var corrupted=false;if(!honestRoll){chunk=chunk+" [CORRUPTED BY NODE]";corrupted=true}
+ var proof=getProof(state.tree,idx);var res=await verifyProof(chunk,proof,state.tree.root);
+ var timedOut=latency>state.budget;var pass=res.ok&&!timedOut;
+ var s=stats[node.id];s.latSum+=latency;s.latN++;if(pass){s.p++;streaks[node.id]++}else{s.f++;streaks[node.id]=0}totals.run++;if(pass)totals.pass++;else totals.fail++;
+ chartSeries[node.id].push(trust(node.id));if(chartSeries[node.id].length>40)chartSeries[node.id].shift();
+ var audit={time:new Date().toLocaleTimeString(),node:node.id,file:f.name,chunk:idx,latency:latency,pass:pass,expectedRoot:state.tree.root,computedRoot:res.computed,leaf:res.leaf,reason:timedOut?"timeout over "+state.budget+"ms budget":corrupted?"root mismatch — corrupted chunk":"root match"};
+ history.push(audit);state.lastAudit=audit;
+ $("dNode").textContent=node.id;$("dChunk").textContent="#"+idx+" — "+f.chunks[idx].slice(0,52)+"…";$("dHash").textContent=short(res.leaf);$("dProof").textContent=proof.map(function(p,i){return "L"+i+": "+short(p.hash)+" ("+p.side+")"}).join("  •  ");$("dRoot").textContent=short(state.tree.root);$("dComputed").textContent=short(res.computed);$("dLatency").textContent=latency+" ms"+(timedOut?" — TIMEOUT (budget "+state.budget+" ms)":"");$("dVerdict").innerHTML=pass?'<span class="badge b-good">PASS</span>':'<span class="badge b-bad">FAIL</span>';
+ renderLeaves(idx,pass?"pass":"fail");
+ var steps=["Random chunk #"+idx+" selected from manifest","Node returned chunk + "+proof.length+"-level Merkle path in "+latency+" ms","SHA-256(chunk) = "+short(res.leaf),"Climbed path → computed root "+short(res.computed),"Expected root "+short(state.tree.root)];
+ if(timedOut)steps.push("Result: FAIL — over the "+state.budget+" ms budget. Slow storage counts as failed storage.");
+ else if(corrupted)steps.push("Result: FAIL — computed root ≠ manifest root. Node does not hold the real chunk.");
+ else steps.push("Result: PASS — roots match exactly. Node holds the file.");
+ $("stepList").innerHTML=steps.map(function(x){return "<li>"+x+"</li>"}).join("");
+ var rb=$("resultBox");rb.className="result "+(pass?"pass":"fail");
+ rb.innerHTML='<div class="verdict">'+(pass?"✅ PASS — "+node.id+" proved storage":"❌ FAIL — "+node.id+" caught")+'</div><p style="margin:6px 0 0;color:var(--muted);font-size:14px;line-height:1.6">'+(pass?"Chunk #"+idx+" verified against the manifest root in "+latency+" ms.":timedOut?"Node answered in "+latency+" ms — over your "+state.budget+" ms budget.":"The returned data hashes to a different root. This node cannot produce the real chunk.")+' New trust: <b style="color:var(--ink)">'+trust(node.id)+'%</b> • Streak: '+streaks[node.id]+'</p>';
+ log(pass?"[verify] ✓ PASS "+node.id+" chunk #"+idx+" • "+latency+"ms • trust "+trust(node.id)+"%":"[verify] ✗ FAIL "+node.id+" chunk #"+idx+(timedOut?" • TIMEOUT "+latency+"ms":" • root mismatch")+" • trust "+trust(node.id)+"%",pass?"ok":"bad");
+ state.selected=node.id;state.inspect=node.id;refreshAll();state.running=false;$("btnSingle").disabled=false;$("btnBatch").disabled=false;return pass;
+}
+async function runBatch(n,randomised){for(var i=0;i<n;i++){if(randomised){state.selected=NODES[Math.floor(Math.random()*NODES.length)].id}await runChallenge({});await sleep(160)}}
+function download(name,content,type){var b=new Blob([content],{type:type});var u=URL.createObjectURL(b);var a=document.createElement("a");a.href=u;a.download=name;a.click();setTimeout(function(){URL.revokeObjectURL(u)},800)}
+function setAuto(on){state.auto=on;$("autoToggle").classList.toggle("on",on);$("btnHeroAuto").textContent=on?"Stop Auto-Audit":"Start Auto-Audit";if(on){log("[auto] Auto-Audit ON — random node + file every 1.8s","info");state.autoTimer=setInterval(async function(){if(!state.running){var nid=NODES[Math.floor(Math.random()*NODES.length)].id;await runChallenge({nodeId:nid,randomFile:true})}},1800)}else{if(state.autoTimer)clearInterval(state.autoTimer);log("[auto] Auto-Audit OFF","dim")}}
+$("btnSingle").onclick=function(){runChallenge({})};
+$("btnBatch").onclick=function(){runBatch(parseInt($("batchSel").value,10),true)};
+$("btnRandom").onclick=function(){state.selected=NODES[Math.floor(Math.random()*NODES.length)].id;renderPicker();runChallenge({})};
+$("btnHero10").onclick=function(){runBatch(10,true)};
+$("btnHeroAuto").onclick=function(){setAuto(!state.auto);document.getElementById("simulator").scrollIntoView({behavior:"smooth"})};
+$("autoToggle").onclick=function(){setAuto(!state.auto)};
+$("budgetRange").oninput=function(){$("budgetVal").textContent=this.value+" ms";state.budget=parseInt(this.value,10)};
+$("btnReset").onclick=function(){setAuto(false);NODES.forEach(function(n){stats[n.id]={p:n.seed.p,f:n.seed.f,latSum:n.seed.lat*(n.seed.p+n.seed.f),latN:n.seed.p+n.seed.f};streaks[n.id]=n.seed.f===0?Math.min(n.seed.p,12):0;chartSeries[n.id]=chartSeries[n.id].slice(0,12)});totals={run:0,pass:0,fail:0};history=[];$("logBox").innerHTML="";log("[TapeAudit] Reset to seeded history.","dim");$("resultBox").className="result";$("resultBox").innerHTML='<div class="verdict">Ready — pick a node and run a challenge</div>';refreshAll();renderLeaves(-1,null);toast("Demo reset ✓")};
+$("btnClearLog").onclick=function(){$("logBox").innerHTML='<div class="dim">[log cleared]</div>'};
+$("fileSel").onchange=loadFile;
+["searchNodes","filterStatus","sortSel"].forEach(function(id){$(id).addEventListener("input",renderBoard);$(id).addEventListener("change",renderBoard)});
+$("chartNodeSel").onchange=renderChart;
+$("cmpA").onchange=renderCompare;$("cmpB").onchange=renderCompare;
+$("btnInspChallenge").onclick=function(){state.selected=state.inspect;runChallenge({nodeId:state.inspect})};
+$("btnInsp10").onclick=async function(){for(var i=0;i<10;i++){await runChallenge({nodeId:state.inspect});await sleep(140)}};
+$("btnCopyProof").onclick=function(){if(!state.lastAudit){toast("Run a challenge first");return}var txt=JSON.stringify(state.lastAudit,null,2);if(navigator.clipboard)navigator.clipboard.writeText(txt);toast("Last proof copied ✓")};
+$("btnDownloadLast").onclick=function(){if(!state.lastAudit){toast("Run a challenge first");return}download("tapeaudit-last-audit.json",JSON.stringify(state.lastAudit,null,2),"application/json");toast("Downloaded ✓")};
+$("btnExportJson").onclick=function(){if(!history.length){toast("No audits yet");return}download("tapeaudit-history.json",JSON.stringify({exportedAt:new Date().toISOString(),budgetMs:state.budget,totals:totals,audits:history},null,2),"application/json")};
+$("btnExportCsv").onclick=function(){if(!history.length){toast("No audits yet");return}var csv="time,node,file,chunk,latency_ms,pass,expected_root,computed_root\n"+history.map(function(h){return [h.time,h.node,'"'+h.file+'"',h.chunk,h.latency,h.pass,h.expectedRoot,h.computedRoot].join(",")}).join("\n");download("tapeaudit-history.csv",csv,"text/csv")};
+$("btnCopyHistory").onclick=function(){if(!history.length){toast("No audits yet");return}var txt="TapeAudit session: "+totals.run+" challenges, "+totals.pass+" passed, "+totals.fail+" failed ("+(totals.run?Math.round(totals.pass/totals.run*100):0)+"% pass rate).";if(navigator.clipboard)navigator.clipboard.writeText(txt);toast("Summary copied ✓")};
+/* FAQ */
+Array.prototype.forEach.call(document.querySelectorAll(".faq-item"),function(item){item.querySelector("button").onclick=function(){var open=item.classList.contains("open");Array.prototype.forEach.call(document.querySelectorAll(".faq-item"),function(x){x.classList.remove("open")});if(!open)item.classList.add("open")}});
+var CODE={
+rust:{name:"verifier.rs — Merkle proof verification (production core)",lang:"Rust",file:"verifier.rs",body:'use sha2::{Digest, Sha256};\n\n/// One step in a Merkle proof: a sibling hash and which side it sits on.\npub struct ProofStep { pub hash: [u8; 32], pub sibling_is_right: bool }\n\n/// Verify that `chunk` really belongs to the file whose manifest\n/// root is `expected_root`. A node that deleted the file cannot\n/// produce a passing proof.\npub fn verify_chunk(chunk: &[u8], proof: &[ProofStep], expected_root: &[u8; 32]) -> bool {\n    let mut current: [u8; 32] = Sha256::digest(chunk).into();\n    for step in proof {\n        let mut h = Sha256::new();\n        if step.sibling_is_right { h.update(current); h.update(step.hash); }\n        else { h.update(step.hash); h.update(current); }\n        current = h.finalize().into();\n    }\n    &current == expected_root\n}'},
+ts:{name:"auditor.ts — Random challenge engine (auditor service)",lang:"TypeScript",file:"auditor.ts",body:'import { randomInt } from "node:crypto";\n\nexport async function auditOnce(node, file, budgetMs = 1100) {\n  const chunk = randomInt(file.chunkCount); // unpredictable\n  const t0 = Date.now();\n  const res = await node.fetchChunk(file.id, chunk);\n  const latencyMs = Date.now() - t0;\n  if (latencyMs > budgetMs) return { passed: false, latencyMs, reason: "timeout" };\n  const ok = verifyProof(res.data, res.proof, file.rootHash);\n  return { passed: ok, latencyMs, chunk, reason: ok ? "root matches" : "root mismatch" };\n}\n\nexport async function auditLoop(nodes, files) {\n  for (;;) { publish(await auditOnce(pick(nodes), pick(files))); await sleep(30_000); }\n}'},
+js:{name:"scoreboard.js — Trust scoreboard (web, zero dependencies)",lang:"JavaScript",file:"scoreboard.js",body:'// TapeAudit scoreboard — plain JS + WebCrypto.\nconst board = new Map();\nexport function record(nodeId, r) {\n  const s = board.get(nodeId) ?? { pass:0, fail:0, latencySum:0, n:0 };\n  r.passed ? s.pass++ : s.fail++; s.latencySum += r.latencyMs; s.n++; board.set(nodeId, s);\n}\nexport function trustScore(id){ const s=board.get(id); return !s||!s.n?100:Math.round(s.pass/s.n*100); }\nexport function status(id){ const t=trustScore(id); return t>=90?"TRUSTED":t>=70?"WATCH":"FLAGGED — DO NOT STORE"; }'},
+py:{name:"audit.py — Quick auditor for research & scripting",lang:"Python",file:"audit.py",body:'import hashlib, random, time\n\ndef verify_chunk(chunk: bytes, proof: list, expected_root: bytes) -> bool:\n    cur = hashlib.sha256(chunk).digest()\n    for sib, sib_is_right in proof:\n        cur = hashlib.sha256(cur + sib if sib_is_right else sib + cur).digest()\n    return cur == expected_root\n\ndef audit_once(node, manifest, budget_ms=1100):\n    idx = random.randrange(manifest["chunk_count"])  # unpredictable\n    t0 = time.time()\n    data, proof = node.fetch_chunk(manifest["id"], idx)\n    latency = int((time.time() - t0) * 1000)\n    if latency > budget_ms: return {"passed": False, "reason": "timeout", "latency_ms": latency}\n    ok = verify_chunk(data, proof, manifest["root"])\n    return {"passed": ok, "chunk": idx, "latency_ms": latency,\n            "reason": "root matches" if ok else "root mismatch"}'}
+};
+var curTab="rust";
+function renderCode(){$("codeName").textContent=CODE[curTab].name;$("codePre").textContent=CODE[curTab].body}
+Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(t){t.onclick=function(){curTab=t.getAttribute("data-tab");Array.prototype.forEach.call(document.querySelectorAll(".tab"),function(x){x.classList.toggle("active",x===t)});renderCode()}});
+$("btnCopy").onclick=function(){if(navigator.clipboard)navigator.clipboard.writeText(CODE[curTab].body);toast("Copied "+CODE[curTab].lang+" code ✓")};
+$("btnDownloadCode").onclick=function(){download(CODE[curTab].file,CODE[curTab].body,"text/plain");toast("Downloaded "+CODE[curTab].file+" ✓")};
+/* populate selects */
+(function(){var opts=NODES.map(function(n){return '<option value="'+n.id+'">'+n.id+'</option>'}).join("");$("chartNodeSel").innerHTML='<option value="all">All nodes</option>'+opts;$("cmpA").innerHTML=opts;$("cmpB").innerHTML=opts;$("cmpA").value="node-alpha";$("cmpB").value="node-gamma";})();
+refreshAll();renderCode();loadFile();
+</script>
+</body>
+</html>
